@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Reservations — Mama's Kitchen Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Reservations</h1>
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">&larr; Back to Menu</a>
+</div>
+
+{% if reservations %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Party</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Notes</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reservations %}
+        <tr>
+            <td>{{ r.name }}</td>
+            <td>{{ r.phone }}</td>
+            <td>{{ r.party_size }}</td>
+            <td>{{ r.reservation_date.strftime('%b %d, %Y') }}</td>
+            <td>{{ r.reservation_time.strftime('%I:%M %p') }}</td>
+            <td>{{ r.notes or "-" }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin_reservation_delete', reservation_id=r.id) }}"
+                      onsubmit="return confirm('Remove this reservation?');" style="display:inline;">
+                    <button type="submit" class="link-btn">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No reservations yet.</p>
+{% endif %}
+{% endblock %}

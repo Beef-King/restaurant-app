@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — Mama's Kitchen{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Manage Menu</h1>
+    <div>
+        <a class="btn" href="{{ url_for('admin_reservations') }}">View Reservations</a>
+        <a class="btn" href="{{ url_for('admin_menu_new') }}">+ Add Item</a>
+    </div>
+</div>
+
+{% if items %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>${{ "%.2f"|format(item.price) }}</td>
+            <td class="admin-actions">
+                <a href="{{ url_for('admin_menu_edit', item_id=item.id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('admin_menu_delete', item_id=item.id) }}"
+                      onsubmit="return confirm('Delete {{ item.name }}?');" style="display:inline;">
+                    <button type="submit" class="link-btn">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No menu items yet. Add your first one above.</p>
+{% endif %}
+
+<p><a href="{{ url_for('admin_logout') }}">Log out</a></p>
+{% endblock %}

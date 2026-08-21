@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Menu — Mama's Kitchen{% endblock %}
+
+{% block content %}
+<h1>Our Menu</h1>
+
+{% if items %}
+    {% set current_category = [] %}
+    {% for item in items %}
+        {% if item.category not in current_category %}
+            {% if current_category %}</ul>{% endif %}
+            <h2>{{ item.category }}</h2>
+            <ul class="menu-list">
+            {% if current_category.append(item.category) %}{% endif %}
+        {% endif %}
+        <li class="menu-item">
+            <span class="item-name">{{ item.name }}</span>
+            <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+            <p class="item-desc">{{ item.description }}</p>
+        </li>
+        {% if loop.last %}</ul>{% endif %}
+    {% endfor %}
+{% else %}
+    <p>Menu items coming soon — check back shortly!</p>
+{% endif %}
+{% endblock %}

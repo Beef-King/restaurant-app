@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login — Mama's Kitchen{% endblock %}
+
+{% block content %}
+<h1>Admin Login</h1>
+
+<form method="POST" class="reservation-form">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit" class="btn">Log In</button>
+</form>
+{% endblock %}

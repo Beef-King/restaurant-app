@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Mama's Kitchen — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Welcome to Mama's Kitchen</h1>
+    <p>Home-style cooking made with love, right in your neighborhood.</p>
+    <a class="btn" href="{{ url_for('menu') }}">View Our Menu</a>
+</section>
+
+<section class="about-preview">
+    <h2>About Us</h2>
+    <p>We've been serving fresh, homemade meals for years. Every dish is
+       prepared daily with quality ingredients and a lot of care.</p>
+</section>
+{% endblock %}
