@@ -24,13 +24,13 @@
     <tbody>
         {% for r in reservations %}
         <tr>
-            <td>{{ r.name }}</td>
-            <td>{{ r.phone }}</td>
-            <td>{{ r.party_size }}</td>
-            <td>{{ r.reservation_date.strftime('%b %d, %Y') }}</td>
-            <td>{{ r.reservation_time.strftime('%I:%M %p') }}</td>
-            <td>{{ r.notes or "-" }}</td>
-            <td>
+            <td data-label="Name">{{ r.name }}</td>
+            <td data-label="Phone">{{ r.phone }}</td>
+            <td data-label="Party">{{ r.party_size }}</td>
+            <td data-label="Date">{{ r.reservation_date.strftime('%b %d, %Y') }}</td>
+            <td data-label="Time">{{ r.reservation_time.strftime('%I:%M %p') }}</td>
+            <td data-label="Notes">{{ r.notes or "-" }}</td>
+            <td data-label="Actions" class="admin-actions">
                 <form method="POST" action="{{ url_for('admin_reservation_delete', reservation_id=r.id) }}"
                       onsubmit="return confirm('Remove this reservation?');" style="display:inline;">
                     <button type="submit" class="link-btn">Delete</button>

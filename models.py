@@ -11,6 +11,7 @@ class MenuItem(db.Model):
     description = db.Column(db.String(300))
     price = db.Column(db.Numeric(6, 2), nullable=False)
     category = db.Column(db.String(50))  # e.g. "Starter", "Main", "Drink"
+    image_url = db.Column(db.String(500))  # optional link to a hosted photo
 
     def __repr__(self):
         return f"<MenuItem {self.name}>"

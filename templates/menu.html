@@ -15,9 +15,16 @@
             {% if current_category.append(item.category) %}{% endif %}
         {% endif %}
         <li class="menu-item">
-            <span class="item-name">{{ item.name }}</span>
-            <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
-            <p class="item-desc">{{ item.description }}</p>
+            {% if item.image_url %}
+            <img src="{{ item.image_url }}" alt="{{ item.name }}" class="menu-item-image">
+            {% endif %}
+            <div class="menu-item-body">
+                <div class="menu-item-header">
+                    <span class="item-name">{{ item.name }}</span>
+                    <span class="item-price">₦{{ "%.2f"|format(item.price) }}</span>
+                </div>
+                <p class="item-desc">{{ item.description }}</p>
+            </div>
         </li>
         {% if loop.last %}</ul>{% endif %}
     {% endfor %}

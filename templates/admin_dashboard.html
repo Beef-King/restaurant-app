@@ -15,6 +15,7 @@
 <table class="admin-table">
     <thead>
         <tr>
+            <th>Photo</th>
             <th>Name</th>
             <th>Category</th>
             <th>Price</th>
@@ -24,10 +25,17 @@
     <tbody>
         {% for item in items %}
         <tr>
-            <td>{{ item.name }}</td>
-            <td>{{ item.category }}</td>
-            <td>${{ "%.2f"|format(item.price) }}</td>
-            <td class="admin-actions">
+            <td data-label="Photo">
+                {% if item.image_url %}
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="admin-thumb">
+                {% else %}
+                &mdash;
+                {% endif %}
+            </td>
+            <td data-label="Name">{{ item.name }}</td>
+            <td data-label="Category">{{ item.category }}</td>
+            <td data-label="Price">₦{{ "%.2f"|format(item.price) }}</td>
+            <td class="admin-actions" data-label="Actions">
                 <a href="{{ url_for('admin_menu_edit', item_id=item.id) }}">Edit</a>
                 <form method="POST" action="{{ url_for('admin_menu_delete', item_id=item.id) }}"
                       onsubmit="return confirm('Delete {{ item.name }}?');" style="display:inline;">

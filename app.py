@@ -1,5 +1,8 @@
 from functools import wraps
 
+import os
+import uuid
+from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from datetime import datetime
 from dotenv import load_dotenv
@@ -8,6 +11,31 @@ load_dotenv()  # reads .env into environment variables before Config is loaded
 
 from config import Config
 from models import db, MenuItem, Reservation
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def save_uploaded_photo(file_storage):
+    """Save an uploaded photo and return its public URL, or None if no valid file."""
+    if not file_storage or file_storage.filename == "":
+        return None
+    if not allowed_file(file_storage.filename):
+        flash("Photo must be a PNG, JPG, GIF, or WEBP file.", "error")
+        return None
+
+    ext = file_storage.filename.rsplit(".", 1)[1].lower()
+    unique_name = f"{uuid.uuid4().hex}.{ext}"
+    safe_name = secure_filename(unique_name)
+
+    upload_dir = os.path.join(app.static_folder, "uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    file_storage.save(os.path.join(upload_dir, safe_name))
+
+    return url_for("static", filename=f"uploads/{safe_name}")
 
 
 def create_app():
@@ -18,6 +46,7 @@ def create_app():
 
 
 app = create_app()
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5MB upload limit
 
 
 def admin_required(view_func):
@@ -34,6 +63,11 @@ def admin_required(view_func):
 @app.route("/")
 def home():
     return render_template("index.html")
+
+
+@app.route("/orders")
+def orders():
+    return render_template("orders.html")
 
 
 @app.route("/menu")
@@ -131,6 +165,10 @@ def admin_menu_new():
             price=request.form.get("price", "0"),
             category=request.form.get("category", "").strip(),
         )
+        uploaded_url = save_uploaded_photo(request.files.get("photo"))
+        if uploaded_url:
+            item.image_url = uploaded_url
+
         db.session.add(item)
         db.session.commit()
         flash("Menu item added.", "success")
@@ -149,6 +187,14 @@ def admin_menu_edit(item_id):
         item.description = request.form.get("description", "").strip()
         item.price = request.form.get("price", "0")
         item.category = request.form.get("category", "").strip()
+
+        if request.form.get("remove_photo"):
+            item.image_url = None
+        else:
+            uploaded_url = save_uploaded_photo(request.files.get("photo"))
+            if uploaded_url:
+                item.image_url = uploaded_url
+
         db.session.commit()
         flash("Menu item updated.", "success")
         return redirect(url_for("admin_dashboard"))
@@ -167,5 +213,7 @@ def admin_menu_delete(item_id):
 
 
 if __name__ == "__main__":
-    # debug=True is fine locally, but must be False in production (Phase 2)
-    app.run(debug=True)
+    # FLASK_DEBUG=1 locally for auto-reload + detailed error pages.
+    # On AWS this env var won't be set, so it defaults to False — safe for production.
+    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(debug=debug_mode)
