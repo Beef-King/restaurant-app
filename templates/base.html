@@ -1,62 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Mama's Kitchen{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{% block title %}Calabar Special Restaurant{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 </head>
 <body>
-    <header class="site-header">
-        <div class="logo">Mama's Kitchen</div>
-        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-        <nav id="siteNav">
-            <a href="{{ url_for('home') }}">Home</a>
-            <a href="{{ url_for('menu') }}">Menu</a>
-            <a href="{{ url_for('orders') }}">Order</a>
-            <a href="{{ url_for('contact') }}">Reservations</a>
-        </nav>
-    </header>
 
-    <script>
-        const navToggle = document.getElementById('navToggle');
-        const siteNav = document.getElementById('siteNav');
-        navToggle.addEventListener('click', () => {
-            const isOpen = siteNav.classList.toggle('open');
-            navToggle.classList.toggle('open', isOpen);
-            navToggle.setAttribute('aria-expanded', isOpen);
-        });
+<header class="nv" id="siteNav">
+  <div class="nv-in">
+    <a class="wm" href="{{ url_for('home') }}">CALABAR SPECIAL</a>
+    <nav class="nv-links">
+      <a class="nv-link" data-goto="home" href="{{ url_for('home') }}">Home</a>
+      <a class="nv-link" data-goto="menu" href="{{ url_for('home') }}#menu">Menu</a>
+      <a class="nv-link" data-goto="order" href="{{ url_for('home') }}#order">Order<span class="badge" id="navBadge" hidden></span></a>
+      <a class="nv-link{% if request.endpoint == 'contact' %} on{% endif %}" href="{{ url_for('contact') }}">Reservations</a>
+    </nav>
+    <button class="burger" id="burgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mob" id="mobMenu">
+    <a data-goto="home" href="{{ url_for('home') }}">Home</a>
+    <a data-goto="menu" href="{{ url_for('home') }}#menu">Menu</a>
+    <a data-goto="order" href="{{ url_for('home') }}#order">Order</a>
+    <a href="{{ url_for('contact') }}">Reservations</a>
+  </div>
+</header>
 
-        const flashList = document.querySelector('.flash-messages');
-        if (flashList) {
-            setTimeout(() => {
-                flashList.classList.add('fade-out');
-                setTimeout(() => flashList.remove(), 500);
-            }, 5000);
-        }
-    </script>
+{% block body %}
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="page-wrap" style="padding-bottom: 0;">
+        <ul class="flash-messages">
+        {% for category, message in messages %}
+          <li class="flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  {% endwith %}
 
-    <main>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <ul class="flash-messages">
-                {% for category, message in messages %}
-                    <li class="flash-{{ category }}">{{ message }}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
-        {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}
 
-        {% block content %}{% endblock %}
-    </main>
+<footer class="ft">
+  <p>Calabar Special Restaurant &middot; 49 Mogaji Street, Ijesha, Surulere, Lagos</p>
+  <p><a href="{{ url_for('admin_login') }}">Admin</a></p>
+</footer>
 
-    <footer class="site-footer">
-        <p>&copy; {{ 2026 }} Mama's Kitchen. All rights reserved.</p>
-        <p class="footer-admin-link"><a href="{{ url_for('admin_login') }}">Admin</a></p>
-    </footer>
+<script>
+  // Shared nav behavior: scroll shadow + animated mobile menu — used on every page.
+  const nv = document.getElementById('siteNav');
+  const burger = document.getElementById('burgerBtn');
+  const mobMenu = document.getElementById('mobMenu');
+
+  window.addEventListener('scroll', () => {
+    nv.classList.toggle('scrolled', window.scrollY > 10);
+  });
+
+  burger.addEventListener('click', () => {
+    const isOpen = mobMenu.classList.toggle('open');
+    burger.classList.toggle('open', isOpen);
+    burger.setAttribute('aria-expanded', isOpen);
+  });
+  mobMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      mobMenu.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', false);
+    });
+  });
+
+  const flashList = document.querySelector('.flash-messages');
+  if (flashList) {
+    setTimeout(() => {
+      flashList.classList.add('fade-out');
+      setTimeout(() => flashList.remove(), 500);
+    }, 5000);
+  }
+</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

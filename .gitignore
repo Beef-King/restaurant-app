@@ -5,3 +5,4 @@ __pycache__/
 instance/
 *.log
 static/uploads/
+.vscode/

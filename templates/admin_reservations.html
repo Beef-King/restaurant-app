@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Reservations — Mama's Kitchen Admin{% endblock %}
+{% block title %}Reservations — Admin{% endblock %}
 
 {% block content %}
+<div class="page-wrap">
 <div class="admin-header">
     <h1>Reservations</h1>
     <a class="btn" href="{{ url_for('admin_dashboard') }}">&larr; Back to Menu</a>
@@ -43,4 +44,5 @@
 {% else %}
 <p>No reservations yet.</p>
 {% endif %}
+</div>
 {% endblock %}

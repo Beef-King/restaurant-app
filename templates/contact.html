@@ -1,29 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %}Reservations — Mama's Kitchen{% endblock %}
+{% block title %}Reservations — Calabar Special{% endblock %}
 
 {% block content %}
-<h1>Book a Table</h1>
+<div class="page-wrap">
+    <h1>Book a Table</h1>
+    <p class="lead">Planning something bigger than a table for two?
+        <a href="#special-request">Tell us about your special request</a>.</p>
 
-<form method="POST" class="reservation-form">
-    <label for="name">Name *</label>
-    <input type="text" id="name" name="name" required>
+    <form method="POST" class="reservation-form">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" maxlength="120" required>
 
-    <label for="phone">Phone *</label>
-    <input type="tel" id="phone" name="phone" required>
+        <label for="phone">Phone *</label>
+        <input type="tel" id="phone" name="phone" maxlength="30" required>
 
-    <label for="party_size">Party Size *</label>
-    <input type="number" id="party_size" name="party_size" min="1" required>
+        <label for="party_size">Party Size *</label>
+        <input type="number" id="party_size" name="party_size" min="1" required>
 
-    <label for="date">Date *</label>
-    <input type="date" id="date" name="date" required>
+        <label for="date">Date *</label>
+        <input type="date" id="date" name="date" min="{{ today }}" required>
 
-    <label for="time">Time *</label>
-    <input type="time" id="time" name="time" required>
+        <label for="time">Time *</label>
+        <input type="time" id="time" name="time" required>
 
-    <label for="notes">Notes</label>
-    <textarea id="notes" name="notes" rows="3"></textarea>
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3" maxlength="300"></textarea>
 
-    <button type="submit" class="btn">Request Reservation</button>
-</form>
+        <button type="submit" class="btn">Request Reservation</button>
+    </form>
+
+    <h2 id="special-request">Special requests</h2>
+    <p class="lead">Cooking for an occasion, a private event, or a website for your own business?
+        Choose what fits and tell us a little more.</p>
+
+    <form method="POST" action="{{ url_for('special_request') }}" class="reservation-form" id="requestForm">
+        <fieldset class="choices">
+            <legend>What can we help with? *</legend>
+            {% for key, label in request_types.items() %}
+            <label class="choice">
+                <input type="radio" name="request_type" value="{{ key }}" required>
+                <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+        </fieldset>
+
+        <div class="req-fields" id="reqFields" hidden>
+            <label for="rq_name">Your name *</label>
+            <input type="text" id="rq_name" name="name" maxlength="120" required>
+
+            <label for="rq_phone">Phone number *</label>
+            <input type="tel" id="rq_phone" name="phone" maxlength="30" required>
+
+            <label for="rq_method">Best way to reach you</label>
+            <select id="rq_method" name="contact_method">
+                {% for key, label in contact_methods.items() %}
+                <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="req-fields" id="eventFields" hidden>
+                <label for="rq_date">Event date</label>
+                <input type="date" id="rq_date" name="event_date" min="{{ today }}">
+
+                <label for="rq_guests">Number of guests</label>
+                <input type="number" id="rq_guests" name="guests" min="1">
+            </div>
+
+            <label for="rq_details" id="rq_details_label">Tell us more *</label>
+            <textarea id="rq_details" name="details" rows="5" maxlength="1000" required></textarea>
+
+            <button type="submit" class="btn">Send request</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // The questionnaire adapts to what the visitor picks.
+    const prompts = {
+        catering:  "What are you celebrating, and what would you like us to cook? *",
+        event:     "Tell us about the event and what you need from us *",
+        developer: "Tell us about your business and what you want the website to do *",
+        other:     "How can we help? *"
+    };
+    const reqFields = document.getElementById('reqFields');
+    const eventFields = document.getElementById('eventFields');
+
+    document.querySelectorAll('input[name="request_type"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            reqFields.hidden = false;
+            eventFields.hidden = !(radio.value === 'catering' || radio.value === 'event');
+            document.getElementById('rq_details_label').textContent = prompts[radio.value];
+        });
+    });
+</script>
 {% endblock %}

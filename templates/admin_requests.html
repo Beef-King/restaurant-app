@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Special Requests — Admin{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+<div class="admin-header">
+    <h1>Special requests</h1>
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">&larr; Back to Menu</a>
+</div>
+
+{% if special_requests %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>From</th>
+            <th>Details</th>
+            <th>Received</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in special_requests %}
+        <tr>
+            <td data-label="Type">{{ request_types.get(r.request_type, r.request_type) }}</td>
+            <td data-label="From">
+                {{ r.name }}<br>
+                <a href="tel:{{ r.phone }}">{{ r.phone }}</a>
+                {% if r.contact_method %}<br><small>Prefers: {{ contact_methods.get(r.contact_method, r.contact_method) }}</small>{% endif %}
+            </td>
+            <td data-label="Details" style="white-space: pre-line;">{% if r.event_date %}<strong>{{ r.event_date.strftime('%b %d, %Y') }}</strong>{% if r.guests %} &middot; {{ r.guests }} guests{% endif %}
+{% elif r.guests %}<strong>{{ r.guests }} guests</strong>
+{% endif %}{{ r.details }}</td>
+            <td data-label="Received">{{ r.created_at.strftime('%b %d') }}</td>
+            <td data-label="Status"><span class="order-status order-status-{{ r.status }}">{{ r.status }}</span></td>
+            <td data-label="Actions" class="admin-actions">
+                <form method="POST" action="{{ url_for('admin_request_done', request_id=r.id) }}" style="display:inline;">
+                    <button type="submit" class="link-btn">{% if r.status == 'done' %}Mark New{% else %}Mark Done{% endif %}</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_request_delete', request_id=r.id) }}"
+                      onsubmit="return confirm('Delete this request?');" style="display:inline;">
+                    <button type="submit" class="link-btn">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No special requests yet.</p>
+{% endif %}
+</div>
+{% endblock %}

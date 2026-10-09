@@ -1,18 +1,100 @@
 {% extends "base.html" %}
 
-{% block title %}Mama's Kitchen — Home{% endblock %}
+{% block title %}Calabar Special Restaurant{% endblock %}
 
 {% block content %}
-<section class="hero">
-    <span class="eyebrow">Home-style · Fresh Daily</span>
-    <h1>Welcome to Mama's Kitchen</h1>
-    <p>Home-style cooking made with love, right in your neighborhood.</p>
-    <a class="btn" href="{{ url_for('menu') }}">View Our Menu</a>
-</section>
 
-<section class="about-preview">
-    <h2>About Us</h2>
-    <p>We've been serving fresh, homemade meals for years. Every dish is
-       prepared daily with quality ingredients and a lot of care.</p>
-</section>
+<!-- HOME PAGE -->
+<div id="page-home" class="page">
+  <div class="hero" id="hero">
+    <div class="hero-scrim"></div>
+    <div class="hero-in">
+      <p class="eyebrow" style="color:rgba(255,255,255,0.7)">Ijesha, Surulere, Lagos</p>
+      <h1 id="heroName">Calabar Special Restaurant</h1>
+      <p class="hero-sub" id="heroSub">South-South Nigerian cooking in the heart of Surulere.</p>
+      <div class="hero-actions">
+        <button class="btn btn-w" data-goto="menu">View Menu</button>
+        <button class="btn btn-o" data-goto="order">Start an Order</button>
+      </div>
+    </div>
+    <div class="hero-progress" id="heroProgress"></div>
+  </div>
+
+  <section class="about">
+    <span class="eyebrow">About</span>
+    <p class="about-text">
+      Calabar Special Restaurant brings South-South Nigerian cooking to Surulere — Afang, Banga,
+      suya off the grill, and jollof done the traditional way. Dine in or order for delivery.
+    </p>
+  </section>
+
+  <div class="strip-wrap">
+    <section class="strip">
+      <div><h4>Hours</h4><p>Mon &ndash; Sat, 10am &ndash; 9pm</p></div>
+      <div><h4>Location</h4><p>49 Mogaji Street, Ijesha, Surulere, Lagos</p></div>
+      <div><h4>Order</h4><p>Dine-in &amp; delivery</p></div>
+    </section>
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="page-menu" class="page" hidden>
+  <section class="menu">
+    <h2>Full Menu</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="menuGrid"></div>
+  </section>
+</div>
+
+<!-- ORDER PAGE -->
+<div id="page-order" class="page" hidden>
+  <section class="order">
+    <h2>Your Order</h2>
+
+    <p class="empty" id="emptyMsg" hidden>
+      Nothing in your order yet. <button class="link" data-goto="menu">Browse the menu</button>
+    </p>
+
+    <div class="order-grid" id="orderGrid" hidden>
+      <div class="cart" id="cartList"></div>
+
+      <form class="form" id="orderForm">
+        <label>Full name
+          <input type="text" id="fName" required>
+        </label>
+        <label>Phone number
+          <input type="tel" id="fPhone" required>
+        </label>
+        <label>Delivery area
+          <select id="fArea" required>
+            <option value="">Select your area in Surulere</option>
+          </select>
+          <span class="hint">We deliver within Surulere only. Not listed? Call 0708 715 5825.</span>
+        </label>
+        <label>Street address
+          <textarea id="fAddress" rows="2" required></textarea>
+        </label>
+        <label>Notes (optional)
+          <textarea id="fNotes" rows="2"></textarea>
+        </label>
+        <p class="pay-note">Payment: you pay when your order arrives.</p>
+        <p class="form-error" id="orderError" hidden></p>
+        <button class="btn btn-b" type="submit" id="placeBtn" disabled>Place Order</button>
+      </form>
+    </div>
+
+    <div class="confirm" id="confirmMsg" hidden>
+      <h2>Order received</h2>
+      <p id="confirmText"></p>
+      <button class="btn btn-b" data-goto="home">Back to Home</button>
+    </div>
+  </section>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>window.DISHES = {{ dishes_json|safe }};</script>
+<script>window.DELIVERY = {{ delivery_json|safe }};</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% endblock %}

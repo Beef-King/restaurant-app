@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Orders — Admin{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+<div class="admin-header">
+    <h1>Orders</h1>
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">&larr; Back to Menu</a>
+</div>
+
+{% if orders %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td data-label="Customer">{{ o.customer_name }}</td>
+            <td data-label="Phone">{{ o.phone }}</td>
+            <td data-label="Address">{% if o.delivery_area %}<strong>{{ o.delivery_area }}</strong><br>{% endif %}{{ o.address }}</td>
+            <td data-label="Items">
+                {% for line in o.items %}
+                {{ line.quantity }}&times; {{ line.name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                {% if o.notes %}<br><em>Note: {{ o.notes }}</em>{% endif %}
+            </td>
+            <td data-label="Total">&#8358;{{ "%.2f"|format(o.total) }}{% if o.delivery_fee %}<br><small>incl. &#8358;{{ "%.0f"|format(o.delivery_fee) }} delivery</small>{% endif %}<br><small>Pay on delivery</small></td>
+            <td data-label="Status">
+                <span class="order-status order-status-{{ o.status }}">{{ o.status }}</span>
+            </td>
+            <td data-label="Actions" class="admin-actions">
+                <form method="POST" action="{{ url_for('admin_order_fulfill', order_id=o.id) }}" style="display:inline;">
+                    <button type="submit" class="link-btn">
+                        {% if o.status == 'fulfilled' %}Mark New{% else %}Mark Fulfilled{% endif %}
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_order_delete', order_id=o.id) }}"
+                      onsubmit="return confirm('Delete this order?');" style="display:inline;">
+                    <button type="submit" class="link-btn">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+</div>
+{% endblock %}
